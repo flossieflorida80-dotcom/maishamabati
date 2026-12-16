@@ -35,18 +35,18 @@ export function customerEmailHtml(order: Order) {
     .map(
       (l) => `
       <tr>
-        <td style="padding:10px 8px;border-bottom:1px solid #e3e6e8;word-wrap:break-word;max-width:200px;">
+        <td style="padding:10px 8px;border-bottom:1px solid #e3e6e8;word-wrap:break-word;max-width:220px;min-width:150px;">
           <strong>${esc(l.name)}</strong>
           ${l.note ? `<div style="color:#59616a;font-size:12px;margin-top:2px;">Note: ${esc(l.note)}</div>` : ''}
         </td>
-        <td style="padding:10px 8px;border-bottom:1px solid #e3e6e8;">${esc(l.colour ?? '—')}</td>
-        <td style="padding:10px 8px;border-bottom:1px solid #e3e6e8;">${esc(l.gauge ?? '—')}</td>
-        <td style="padding:10px 8px;border-bottom:1px solid #e3e6e8;">${l.length ? `${esc(l.length)} m` : '—'}</td>
-        <td style="padding:10px 8px;border-bottom:1px solid #e3e6e8;text-align:right;">${esc(l.quantity)}</td>
-        <td style="padding:10px 8px;border-bottom:1px solid #e3e6e8;text-align:right;">${
+        <td style="padding:10px 8px;border-bottom:1px solid #e3e6e8;white-space:nowrap;">${esc(l.colour ?? '—')}</td>
+        <td style="padding:10px 8px;border-bottom:1px solid #e3e6e8;white-space:nowrap;">${esc(l.gauge ?? '—')}</td>
+        <td style="padding:10px 8px;border-bottom:1px solid #e3e6e8;white-space:nowrap;">${l.length ? `${esc(l.length)} m` : '—'}</td>
+        <td style="padding:10px 8px;border-bottom:1px solid #e3e6e8;text-align:right;white-space:nowrap;">${esc(l.quantity)}</td>
+        <td style="padding:10px 8px;border-bottom:1px solid #e3e6e8;text-align:right;white-space:nowrap;">${
           l.unitPrice !== null ? `${formatKES(l.unitPrice)}<div style="color:#59616a;font-size:11px;">${UNIT_LABEL[l.unit]}</div>` : 'Quote'
         }</td>
-        <td style="padding:10px 8px;border-bottom:1px solid #e3e6e8;text-align:right;"><strong>${
+        <td style="padding:10px 8px;border-bottom:1px solid #e3e6e8;text-align:right;white-space:nowrap;"><strong>${
           l.lineTotal !== null ? formatKES(l.lineTotal) : 'Quote'
         }</strong></td>
       </tr>`,
@@ -66,18 +66,22 @@ export function customerEmailHtml(order: Order) {
       <p style="font-size:14px;margin:0 0 16px;">Dear ${esc(c.fullName)},</p>
       <p style="font-size:14px;margin:0 0 16px;">Thank you for your order with ${esc(site.name)}. We have received your order and our sales team will contact you to confirm details and provide final pricing.</p>
 
+      <div style="background:#a3271c;color:#ffffff;padding:12px 16px;border-radius:4px;margin:16px 0;">
+        <p style="font-size:14px;margin:0;font-weight:bold;">Important: Our support team will call you shortly to discuss payment methods and confirm your order details.</p>
+      </div>
+
       <h2 style="font-size:15px;margin:24px 0 8px;">Order Details</h2>
-      <div style="overflow-x:auto;">
-        <table style="width:100%;font-size:13px;border-collapse:collapse;min-width:600px;">
+      <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;">
+        <table style="width:100%;font-size:13px;border-collapse:collapse;min-width:700px;table-layout:fixed;">
           <thead>
             <tr style="background:#f2f3f1;text-align:left;">
-              <th style="padding:8px;width:200px;">Product</th>
+              <th style="padding:8px;width:220px;">Product</th>
               <th style="padding:8px;width:60px;">Colour</th>
               <th style="padding:8px;width:50px;">Gauge</th>
               <th style="padding:8px;width:60px;">Length</th>
               <th style="padding:8px;width:50px;text-align:right;">Qty</th>
-              <th style="padding:8px;width:80px;text-align:right;">Unit price</th>
-              <th style="padding:8px;width:80px;text-align:right;">Line total</th>
+              <th style="padding:8px;width:90px;text-align:right;">Unit price</th>
+              <th style="padding:8px;width:90px;text-align:right;">Line total</th>
             </tr>
           </thead>
           <tbody>${rows}</tbody>
@@ -99,8 +103,8 @@ export function customerEmailHtml(order: Order) {
 
       <h2 style="font-size:15px;margin:24px 0 8px;">Delivery Information</h2>
       <table style="font-size:14px;border-collapse:collapse;width:100%;">
-        <tr><td style="padding:4px 0;color:#59616a;width:140px;vertical-align:top;">Delivery to</td><td style="padding:4px 0;vertical-align:top;">${esc(c.address)}, ${esc(c.town)}, ${esc(c.county)}</td></tr>
-        ${c.instructions ? `<tr><td style="padding:4px 0;color:#59616a;vertical-align:top;">Instructions</td><td style="padding:4px 0;vertical-align:top;">${esc(c.instructions)}</td></tr>` : ''}
+        <tr><td style="padding:4px 0;color:#59616a;width:140px;vertical-align:top;white-space:nowrap;">Delivery to</td><td style="padding:4px 0;vertical-align:top;word-wrap:break-word;">${esc(c.address)}, ${esc(c.town)}, ${esc(c.county)}</td></tr>
+        ${c.instructions ? `<tr><td style="padding:4px 0;color:#59616a;vertical-align:top;white-space:nowrap;">Instructions</td><td style="padding:4px 0;vertical-align:top;word-wrap:break-word;">${esc(c.instructions)}</td></tr>` : ''}
       </table>
 
       <p style="font-size:14px;margin:24px 0 8px;">If you have any questions, please contact us:</p>
@@ -130,6 +134,8 @@ Dear ${c.fullName},
 
 Thank you for your order with ${site.name}. We have received your order and our sales team will contact you to confirm details and provide final pricing.
 
+IMPORTANT: Our support team will call you shortly to discuss payment methods and confirm your order details.
+
 Order Reference: ${order.reference}
 Invoice Number: ${order.invoiceNumber}
 
@@ -156,18 +162,18 @@ export function orderEmailHtml(order: Order) {
     .map(
       (l) => `
       <tr>
-        <td style="padding:10px 8px;border-bottom:1px solid #e3e6e8;word-wrap:break-word;max-width:200px;">
+        <td style="padding:10px 8px;border-bottom:1px solid #e3e6e8;word-wrap:break-word;max-width:220px;min-width:150px;">
           <strong>${esc(l.name)}</strong>
           ${l.note ? `<div style="color:#59616a;font-size:12px;margin-top:2px;">Note: ${esc(l.note)}</div>` : ''}
         </td>
-        <td style="padding:10px 8px;border-bottom:1px solid #e3e6e8;">${esc(l.colour ?? '—')}</td>
-        <td style="padding:10px 8px;border-bottom:1px solid #e3e6e8;">${esc(l.gauge ?? '—')}</td>
-        <td style="padding:10px 8px;border-bottom:1px solid #e3e6e8;">${l.length ? `${esc(l.length)} m` : '—'}</td>
-        <td style="padding:10px 8px;border-bottom:1px solid #e3e6e8;text-align:right;">${esc(l.quantity)}</td>
-        <td style="padding:10px 8px;border-bottom:1px solid #e3e6e8;text-align:right;">${
+        <td style="padding:10px 8px;border-bottom:1px solid #e3e6e8;white-space:nowrap;">${esc(l.colour ?? '—')}</td>
+        <td style="padding:10px 8px;border-bottom:1px solid #e3e6e8;white-space:nowrap;">${esc(l.gauge ?? '—')}</td>
+        <td style="padding:10px 8px;border-bottom:1px solid #e3e6e8;white-space:nowrap;">${l.length ? `${esc(l.length)} m` : '—'}</td>
+        <td style="padding:10px 8px;border-bottom:1px solid #e3e6e8;text-align:right;white-space:nowrap;">${esc(l.quantity)}</td>
+        <td style="padding:10px 8px;border-bottom:1px solid #e3e6e8;text-align:right;white-space:nowrap;">${
           l.unitPrice !== null ? `${formatKES(l.unitPrice)}<div style="color:#59616a;font-size:11px;">${UNIT_LABEL[l.unit]}</div>` : 'Quote'
         }</td>
-        <td style="padding:10px 8px;border-bottom:1px solid #e3e6e8;text-align:right;"><strong>${
+        <td style="padding:10px 8px;border-bottom:1px solid #e3e6e8;text-align:right;white-space:nowrap;"><strong>${
           l.lineTotal !== null ? formatKES(l.lineTotal) : 'Quote'
         }</strong></td>
       </tr>`,
@@ -175,7 +181,7 @@ export function orderEmailHtml(order: Order) {
     .join('')
 
   const detail = (label: string, value: string) =>
-    `<tr><td style="padding:4px 0;color:#59616a;width:140px;vertical-align:top;">${esc(label)}</td><td style="padding:4px 0;vertical-align:top;">${esc(value)}</td></tr>`
+    `<tr><td style="padding:4px 0;color:#59616a;width:140px;vertical-align:top;white-space:nowrap;">${esc(label)}</td><td style="padding:4px 0;vertical-align:top;word-wrap:break-word;">${esc(value)}</td></tr>`
 
   return `<!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
@@ -199,17 +205,17 @@ export function orderEmailHtml(order: Order) {
       </table>
 
       <h2 style="font-size:15px;margin:24px 0 8px;">Items</h2>
-      <div style="overflow-x:auto;">
-        <table style="width:100%;font-size:13px;border-collapse:collapse;min-width:600px;">
+      <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;">
+        <table style="width:100%;font-size:13px;border-collapse:collapse;min-width:700px;table-layout:fixed;">
           <thead>
             <tr style="background:#f2f3f1;text-align:left;">
-              <th style="padding:8px;width:200px;">Product</th>
+              <th style="padding:8px;width:220px;">Product</th>
               <th style="padding:8px;width:60px;">Colour</th>
               <th style="padding:8px;width:50px;">Gauge</th>
               <th style="padding:8px;width:60px;">Length</th>
               <th style="padding:8px;width:50px;text-align:right;">Qty</th>
-              <th style="padding:8px;width:80px;text-align:right;">Unit price</th>
-              <th style="padding:8px;width:80px;text-align:right;">Line total</th>
+              <th style="padding:8px;width:90px;text-align:right;">Unit price</th>
+              <th style="padding:8px;width:90px;text-align:right;">Line total</th>
             </tr>
           </thead>
           <tbody>${rows}</tbody>

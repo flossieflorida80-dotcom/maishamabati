@@ -259,12 +259,29 @@ export async function POST(req: NextRequest) {
           recipient: customer.email,
         })
       } else {
-        const errorDetail = await customerRes.text().catch(() => '')
+        const contentType = customerRes.headers.get('content-type') || ''
+        let errorDetail = ''
+        let errorData: any = null
+
+        if (contentType.includes('application/json')) {
+          errorData = await customerRes.json().catch(() => null)
+          errorDetail = JSON.stringify(errorData)
+        } else {
+          errorDetail = await customerRes.text().catch(() => '')
+        }
+
         console.error('[orders] Failed to send customer confirmation email (non-critical)', {
           status: customerRes.status,
-          detail: errorDetail.slice(0, 300),
+          statusText: customerRes.statusText,
+          error: errorData,
+          detail: errorDetail.slice(0, 500),
           recipient: customer.email,
+          sender: config.from,
         })
+
+        if (customerRes.status === 422 && errorData?.message?.toLowerCase().includes('suppressed')) {
+          console.error('[orders] Customer email recipient is on suppression list:', customer.email)
+        }
       }
     } catch (customerError) {
       console.error('[orders] Customer email request failed (non-critical)', customerError)
