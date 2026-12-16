@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto'
 import { NextResponse, type NextRequest } from 'next/server'
 import { z } from 'zod'
 import { getProduct } from '@/lib/catalog'
-import { orderEmailHtml, orderEmailSubject, orderEmailText } from '@/lib/order-email'
+import { customerEmailHtml, customerEmailSubject, customerEmailText, orderEmailHtml, orderEmailSubject, orderEmailText } from '@/lib/order-email'
 import type { Order } from '@/lib/order-types'
 import { LIMITS, getDeliveryFee, priceLine, summarise, type PricedLine } from '@/lib/pricing'
 import { KENYAN_COUNTIES } from '@/lib/site'
@@ -177,12 +177,13 @@ export async function POST(req: NextRequest) {
 
   inFlight.add(idempotencyKey)
   try {
-    const res = await fetch('https://api.resend.com/emails', {
+    // Send email to company (internal order notification)
+    const companyRes = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${config.apiKey}`,
         'Content-Type': 'application/json',
-        'Idempotency-Key': `order-${idempotencyKey}`,
+        'Idempotency-Key': `order-${idempotencyKey}-company`,
       },
       body: JSON.stringify({
         from: config.from,
@@ -194,34 +195,29 @@ export async function POST(req: NextRequest) {
       }),
     })
 
-    if (!res.ok) {
-      const contentType = res.headers.get('content-type') || ''
+    if (!companyRes.ok) {
+      const contentType = companyRes.headers.get('content-type') || ''
       let detail = ''
       let errorData: any = null
 
       if (contentType.includes('application/json')) {
-        errorData = await res.json().catch(() => null)
+        errorData = await companyRes.json().catch(() => null)
         detail = JSON.stringify(errorData)
       } else {
-        detail = await res.text().catch(() => '')
+        detail = await companyRes.text().catch(() => '')
       }
 
-      console.error('[orders] Resend rejected the order email', {
-        status: res.status,
-        statusText: res.statusText,
+      console.error('[orders] Resend rejected the company order email', {
+        status: companyRes.status,
+        statusText: companyRes.statusText,
         error: errorData,
         detail: detail.slice(0, 500),
         recipient: config.to,
         sender: config.from,
       })
 
-      // Distinguish between different error types
-      if (res.status === 422 && errorData?.message?.toLowerCase().includes('suppressed')) {
-        console.error('[orders] Email recipient is on suppression list:', config.to)
-        return NextResponse.json(
-          { error: 'We could not deliver your order to our sales team. Your order was not submitted — please try again or call us.' },
-          { status: 502 },
-        )
+      if (companyRes.status === 422 && errorData?.message?.toLowerCase().includes('suppressed')) {
+        console.error('[orders] Company email recipient is on suppression list:', config.to)
       }
 
       return NextResponse.json(
@@ -230,13 +226,49 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    // Log successful email submission for monitoring
-    const responseData = await res.json().catch(() => null)
-    console.log('[orders] Email accepted by Resend', {
+    const companyResponseData = await companyRes.json().catch(() => null)
+    console.log('[orders] Company email accepted by Resend', {
       orderId: order.reference,
-      resendId: responseData?.id,
+      resendId: companyResponseData?.id,
       recipient: config.to,
     })
+
+    // Send confirmation email to customer (best effort - don't fail if this fails)
+    try {
+      const customerRes = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${config.apiKey}`,
+          'Content-Type': 'application/json',
+          'Idempotency-Key': `order-${idempotencyKey}-customer`,
+        },
+        body: JSON.stringify({
+          from: config.from,
+          to: customer.email,
+          subject: customerEmailSubject(order),
+          html: customerEmailHtml(order),
+          text: customerEmailText(order),
+        }),
+      })
+
+      if (customerRes.ok) {
+        const customerResponseData = await customerRes.json().catch(() => null)
+        console.log('[orders] Customer confirmation email accepted by Resend', {
+          orderId: order.reference,
+          resendId: customerResponseData?.id,
+          recipient: customer.email,
+        })
+      } else {
+        const errorDetail = await customerRes.text().catch(() => '')
+        console.error('[orders] Failed to send customer confirmation email (non-critical)', {
+          status: customerRes.status,
+          detail: errorDetail.slice(0, 300),
+          recipient: customer.email,
+        })
+      }
+    } catch (customerError) {
+      console.error('[orders] Customer email request failed (non-critical)', customerError)
+    }
   } catch (error) {
     console.error('[orders] Email request failed', error)
     return NextResponse.json(
