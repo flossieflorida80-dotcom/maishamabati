@@ -54,8 +54,18 @@ export function customerEmailHtml(order: Order) {
     .join('')
 
   return `<!doctype html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"></head>
-<body style="margin:0;padding:20px;background:#f2f3f1;font-family:Arial,Helvetica,sans-serif;color:#15191e;">
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<style>
+  ::-webkit-scrollbar { width: 12px; height: 12px; }
+  ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 6px; }
+  ::-webkit-scrollbar-thumb { background: #888; border-radius: 6px; border: 3px solid #f1f1f1; }
+  ::-webkit-scrollbar-thumb:hover { background: #555; }
+  @media screen and (max-width: 768px) {
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+  }
+</style>
+</head>
+<body style="margin:0;padding:20px;background:#f2f3f1;font-family:Arial,Helvetica,sans-serif;color:#15191e;-webkit-overflow-scrolling:touch;">
   <div style="max-width:800px;margin:0 auto;background:#ffffff;border:1px solid #d8dcdf;border-radius:8px;overflow:hidden;">
     <div style="background:#15191e;color:#f2f3f1;padding:24px;">
       <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#c9ced2;margin-bottom:8px;">Order Confirmation</div>
@@ -71,7 +81,7 @@ export function customerEmailHtml(order: Order) {
       </div>
 
       <h2 style="font-size:16px;margin:0 0 12px;color:#15191e;border-bottom:2px solid #e3e6e8;padding-bottom:8px;">Order Items</h2>
-      <div style="overflow-x:auto;margin-bottom:24px;">
+      <div style="overflow-x:auto;margin-bottom:24px;-webkit-overflow-scrolling:touch;scrollbar-width:auto;">
         <table style="width:100%;font-size:13px;border-collapse:collapse;min-width:650px;">
           <thead>
             <tr style="background:#f2f3f1;">
@@ -185,8 +195,18 @@ export function orderEmailHtml(order: Order) {
     `<tr><td style="padding:6px 0;color:#59616a;width:130px;vertical-align:top;font-size:13px;">${esc(label)}</td><td style="padding:6px 0;vertical-align:top;font-size:13px;word-wrap:break-word;">${esc(value)}</td></tr>`
 
   return `<!doctype html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"></head>
-<body style="margin:0;padding:20px;background:#f2f3f1;font-family:Arial,Helvetica,sans-serif;color:#15191e;">
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<style>
+  ::-webkit-scrollbar { width: 12px; height: 12px; }
+  ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 6px; }
+  ::-webkit-scrollbar-thumb { background: #888; border-radius: 6px; border: 3px solid #f1f1f1; }
+  ::-webkit-scrollbar-thumb:hover { background: #555; }
+  @media screen and (max-width: 768px) {
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+  }
+</style>
+</head>
+<body style="margin:0;padding:20px;background:#f2f3f1;font-family:Arial,Helvetica,sans-serif;color:#15191e;-webkit-overflow-scrolling:touch;">
   <div style="max-width:800px;margin:0 auto;background:#ffffff;border:1px solid #d8dcdf;border-radius:8px;overflow:hidden;">
     <div style="background:#15191e;color:#f2f3f1;padding:24px;">
       <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#c9ced2;margin-bottom:8px;">New website order</div>
@@ -206,7 +226,7 @@ export function orderEmailHtml(order: Order) {
       </table>
 
       <h2 style="font-size:16px;margin:0 0 12px;color:#15191e;border-bottom:2px solid #e3e6e8;padding-bottom:8px;">Order Items</h2>
-      <div style="overflow-x:auto;margin-bottom:24px;">
+      <div style="overflow-x:auto;margin-bottom:24px;-webkit-overflow-scrolling:touch;scrollbar-width:auto;">
         <table style="width:100%;font-size:13px;border-collapse:collapse;min-width:650px;">
           <thead>
             <tr style="background:#f2f3f1;">
