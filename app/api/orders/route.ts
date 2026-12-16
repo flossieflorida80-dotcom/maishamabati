@@ -195,13 +195,48 @@ export async function POST(req: NextRequest) {
     })
 
     if (!res.ok) {
-      const detail = await res.text().catch(() => '')
-      console.error('[orders] Resend rejected the order email', res.status, detail.slice(0, 300))
+      const contentType = res.headers.get('content-type') || ''
+      let detail = ''
+      let errorData: any = null
+
+      if (contentType.includes('application/json')) {
+        errorData = await res.json().catch(() => null)
+        detail = JSON.stringify(errorData)
+      } else {
+        detail = await res.text().catch(() => '')
+      }
+
+      console.error('[orders] Resend rejected the order email', {
+        status: res.status,
+        statusText: res.statusText,
+        error: errorData,
+        detail: detail.slice(0, 500),
+        recipient: config.to,
+        sender: config.from,
+      })
+
+      // Distinguish between different error types
+      if (res.status === 422 && errorData?.message?.toLowerCase().includes('suppressed')) {
+        console.error('[orders] Email recipient is on suppression list:', config.to)
+        return NextResponse.json(
+          { error: 'We could not deliver your order to our sales team. Your order was not submitted — please try again or call us.' },
+          { status: 502 },
+        )
+      }
+
       return NextResponse.json(
         { error: 'We could not deliver your order to our sales team. Your order was not submitted — please try again or call us.' },
         { status: 502 },
       )
     }
+
+    // Log successful email submission for monitoring
+    const responseData = await res.json().catch(() => null)
+    console.log('[orders] Email accepted by Resend', {
+      orderId: order.reference,
+      resendId: responseData?.id,
+      recipient: config.to,
+    })
   } catch (error) {
     console.error('[orders] Email request failed', error)
     return NextResponse.json(
