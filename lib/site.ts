@@ -2,7 +2,7 @@ export const site = {
   name: 'Maisha Mabati',
   legalName: 'Maisha Mabati Mills Ltd.',
   tagline: 'Mabati for Life',
-  url: (process.env.NEXT_PUBLIC_SITE_URL || 'https://maishamabati.com').replace(/\/$/, ''),
+  url: (process.env.NEXT_PUBLIC_SITE_URL || 'https://maisha-mabati.com').replace(/\/$/, ''),
   email: 'maishamabatifactory685@gmail.com',
   phones: [
     { label: 'Safaricom', display: '0783 172 015', tel: '+254783172015' },
