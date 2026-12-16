@@ -53,11 +53,6 @@ export function customerEmailHtml(order: Order) {
     )
     .join('')
 
-  // Split rows into two columns
-  const half = Math.ceil(rows.length / 2)
-  const leftRows = rows.slice(0, half)
-  const rightRows = rows.slice(half)
-
   return `<!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <style>
@@ -85,66 +80,43 @@ export function customerEmailHtml(order: Order) {
         <p style="font-size:15px;margin:0;font-weight:bold;">Important: Our support team will call you shortly to discuss payment methods and confirm your order details.</p>
       </div>
 
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px;">
-        <div>
-          <h2 style="font-size:16px;margin:0 0 12px;color:#15191e;border-bottom:2px solid #e3e6e8;padding-bottom:8px;">Delivery Information</h2>
-          <table style="width:100%;border-collapse:collapse;">
-            <tr><td style="padding:6px 0;color:#59616a;width:130px;vertical-align:top;font-size:13px;">Delivery to</td><td style="padding:6px 0;vertical-align:top;font-size:13px;word-wrap:break-word;">${esc(c.address)}, ${esc(c.town)}, ${esc(c.county)}</td></tr>
-            ${c.instructions ? `<tr><td style="padding:6px 0;color:#59616a;vertical-align:top;font-size:13px;">Instructions</td><td style="padding:6px 0;vertical-align:top;font-size:13px;word-wrap:break-word;">${esc(c.instructions)}</td></tr>` : ''}
-          </table>
-        </div>
-        <div>
-          <h2 style="font-size:16px;margin:0 0 12px;color:#15191e;border-bottom:2px solid #e3e6e8;padding-bottom:8px;">Order Summary</h2>
-          <table style="width:100%;border-collapse:collapse;">
-            <tr><td style="padding:8px 0;text-align:right;color:#59616a;font-size:14px;">Subtotal</td><td style="padding:8px 0;text-align:right;font-size:14px;font-weight:bold;">${formatKES(order.subtotal)}</td></tr>
-            <tr><td style="padding:8px 0;text-align:right;color:#59616a;font-size:14px;">Delivery</td><td style="padding:8px 0;text-align:right;font-size:14px;font-weight:bold;">${
-          order.deliveryFee !== null ? formatKES(order.deliveryFee) : 'Subject to confirmation'
-        }</td></tr>
-            <tr><td style="padding:12px 0;text-align:right;font-weight:bold;font-size:16px;color:#15191e;">Grand total</td><td style="padding:12px 0;text-align:right;font-weight:bold;font-size:20px;color:#a3271c;">${formatKES(order.grandTotal)}</td></tr>
-          </table>
-          ${
-            order.hasQuoteItems
-              ? `<div style="background:#fff3cd;color:#856404;padding:12px 16px;border-radius:4px;margin-top:16px;font-size:13px;border-left:4px solid #ffc107;">This order includes items marked "Quote" that need pricing before confirmation. They are not included in the total.</div>`
-              : ''
-          }
-        </div>
-      </div>
+      <h2 style="font-size:16px;margin:0 0 12px;color:#15191e;border-bottom:2px solid #e3e6e8;padding-bottom:8px;">Delivery Information</h2>
+      <table style="width:100%;border-collapse:collapse;margin-bottom:24px;">
+        <tr><td style="padding:6px 0;color:#59616a;width:130px;vertical-align:top;font-size:13px;">Delivery to</td><td style="padding:6px 0;vertical-align:top;font-size:13px;word-wrap:break-word;">${esc(c.address)}, ${esc(c.town)}, ${esc(c.county)}</td></tr>
+        ${c.instructions ? `<tr><td style="padding:6px 0;color:#59616a;vertical-align:top;font-size:13px;">Instructions</td><td style="padding:6px 0;vertical-align:top;font-size:13px;word-wrap:break-word;">${esc(c.instructions)}</td></tr>` : ''}
+      </table>
 
       <h2 style="font-size:16px;margin:0 0 12px;color:#15191e;border-bottom:2px solid #e3e6e8;padding-bottom:8px;">Order Items</h2>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px;">
-        <div>
-          <table style="width:100%;font-size:13px;border-collapse:collapse;">
-            <thead>
-              <tr style="background:#f2f3f1;">
-                <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;">Product</th>
-                <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;width:50px;">Colour</th>
-                <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;width:40px;">Gauge</th>
-                <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;width:50px;">Length</th>
-                <th style="padding:12px 10px;text-align:right;border-bottom:2px solid #d8dcdf;font-weight:bold;width:40px;">Qty</th>
-                <th style="padding:12px 10px;text-align:right;border-bottom:2px solid #d8dcdf;font-weight:bold;width:70px;">Unit price</th>
-                <th style="padding:12px 10px;text-align:right;border-bottom:2px solid #d8dcdf;font-weight:bold;width:70px;">Line total</th>
-              </tr>
-            </thead>
-            <tbody>${leftRows}</tbody>
-          </table>
-        </div>
-        <div>
-          <table style="width:100%;font-size:13px;border-collapse:collapse;">
-            <thead>
-              <tr style="background:#f2f3f1;">
-                <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;">Product</th>
-                <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;width:50px;">Colour</th>
-                <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;width:40px;">Gauge</th>
-                <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;width:50px;">Length</th>
-                <th style="padding:12px 10px;text-align:right;border-bottom:2px solid #d8dcdf;font-weight:bold;width:40px;">Qty</th>
-                <th style="padding:12px 10px;text-align:right;border-bottom:2px solid #d8dcdf;font-weight:bold;width:70px;">Unit price</th>
-                <th style="padding:12px 10px;text-align:right;border-bottom:2px solid #d8dcdf;font-weight:bold;width:70px;">Line total</th>
-              </tr>
-            </thead>
-            <tbody>${rightRows}</tbody>
-          </table>
-        </div>
+      <div style="overflow-x:auto;margin-bottom:24px;-webkit-overflow-scrolling:touch;scrollbar-width:auto;">
+        <table style="width:100%;font-size:13px;border-collapse:collapse;min-width:650px;">
+          <thead>
+            <tr style="background:#f2f3f1;">
+              <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;">Product</th>
+              <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;width:60px;">Colour</th>
+              <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;width:50px;">Gauge</th>
+              <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;width:60px;">Length</th>
+              <th style="padding:12px 10px;text-align:right;border-bottom:2px solid #d8dcdf;font-weight:bold;width:50px;">Qty</th>
+              <th style="padding:12px 10px;text-align:right;border-bottom:2px solid #d8dcdf;font-weight:bold;width:90px;">Unit price</th>
+              <th style="padding:12px 10px;text-align:right;border-bottom:2px solid #d8dcdf;font-weight:bold;width:90px;">Line total</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
       </div>
+
+      <h2 style="font-size:16px;margin:0 0 12px;color:#15191e;border-bottom:2px solid #e3e6e8;padding-bottom:8px;">Order Summary</h2>
+      <table style="width:100%;border-collapse:collapse;margin-bottom:20px;">
+        <tr><td style="padding:8px 0;text-align:right;color:#59616a;font-size:14px;">Subtotal</td><td style="padding:8px 0;text-align:right;width:160px;font-size:14px;font-weight:bold;">${formatKES(order.subtotal)}</td></tr>
+        <tr><td style="padding:8px 0;text-align:right;color:#59616a;font-size:14px;">Delivery</td><td style="padding:8px 0;text-align:right;font-size:14px;font-weight:bold;">${
+          order.deliveryFee !== null ? formatKES(order.deliveryFee) : 'Subject to confirmation'
+        }</td></tr>
+        <tr><td style="padding:12px 0;text-align:right;font-weight:bold;font-size:16px;color:#15191e;">Grand total</td><td style="padding:12px 0;text-align:right;font-weight:bold;font-size:20px;color:#a3271c;">${formatKES(order.grandTotal)}</td></tr>
+      </table>
+      ${
+        order.hasQuoteItems
+          ? `<div style="background:#fff3cd;color:#856404;padding:12px 16px;border-radius:4px;margin-bottom:20px;font-size:13px;border-left:4px solid #ffc107;">This order includes items marked "Quote" that need pricing before confirmation. They are not included in the total.</div>`
+          : ''
+      }
 
       <h2 style="font-size:16px;margin:0 0 12px;color:#15191e;border-bottom:2px solid #e3e6e8;padding-bottom:8px;">Contact Us</h2>
       <p style="font-size:14px;margin:0 0 8px;">Email: <a href="mailto:${esc(site.email)}" style="color:#a3271c;text-decoration:none;">${esc(site.email)}</a></p>
@@ -219,11 +191,6 @@ export function orderEmailHtml(order: Order) {
     )
     .join('')
 
-  // Split rows into two columns
-  const half = Math.ceil(rows.length / 2)
-  const leftRows = rows.slice(0, half)
-  const rightRows = rows.slice(half)
-
   const detail = (label: string, value: string) =>
     `<tr><td style="padding:6px 0;color:#59616a;width:130px;vertical-align:top;font-size:13px;">${esc(label)}</td><td style="padding:6px 0;vertical-align:top;font-size:13px;word-wrap:break-word;">${esc(value)}</td></tr>`
 
@@ -247,72 +214,48 @@ export function orderEmailHtml(order: Order) {
       <div style="font-size:13px;color:#c9ced2;margin-top:6px;">Submitted ${esc(formatOrderDate(order.createdAt))} (EAT) · Invoice ${esc(order.invoiceNumber)}</div>
     </div>
     <div style="padding:24px;">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px;">
-        <div>
-          <h2 style="font-size:16px;margin:0 0 12px;color:#15191e;border-bottom:2px solid #e3e6e8;padding-bottom:8px;">Customer Information</h2>
-          <table style="width:100%;border-collapse:collapse;">
-            ${detail('Name', c.fullName)}
-            ${detail('Phone', c.phone)}
-            ${detail('Email', c.email)}
-            ${detail('County', c.county)}
-            ${detail('Town / location', c.town)}
-            ${detail('Site address', c.address)}
-            ${c.instructions ? detail('Instructions', c.instructions) : ''}
-          </table>
-        </div>
-        <div>
-          <h2 style="font-size:16px;margin:0 0 12px;color:#15191e;border-bottom:2px solid #e3e6e8;padding-bottom:8px;">Order Summary</h2>
-          <table style="width:100%;border-collapse:collapse;">
-            <tr><td style="padding:8px 0;text-align:right;color:#59616a;font-size:14px;">Subtotal</td><td style="padding:8px 0;text-align:right;font-size:14px;font-weight:bold;">${formatKES(order.subtotal)}</td></tr>
-            <tr><td style="padding:8px 0;text-align:right;color:#59616a;font-size:14px;">Delivery</td><td style="padding:8px 0;text-align:right;font-size:14px;font-weight:bold;">${
-          order.deliveryFee !== null ? formatKES(order.deliveryFee) : 'Subject to confirmation'
-        }</td></tr>
-            <tr><td style="padding:12px 0;text-align:right;font-weight:bold;font-size:16px;color:#15191e;">Grand total</td><td style="padding:12px 0;text-align:right;font-weight:bold;font-size:20px;color:#a3271c;">${formatKES(order.grandTotal)}</td></tr>
-          </table>
-          ${
-            order.hasQuoteItems
-              ? `<div style="background:#fff3cd;color:#856404;padding:12px 16px;border-radius:4px;margin-top:16px;font-size:13px;border-left:4px solid #ffc107;">This order includes items marked "Quote" that need pricing before confirmation. They are not included in the total.</div>`
-              : ''
-          }
-        </div>
-      </div>
+      <h2 style="font-size:16px;margin:0 0 12px;color:#15191e;border-bottom:2px solid #e3e6e8;padding-bottom:8px;">Customer Information</h2>
+      <table style="width:100%;border-collapse:collapse;margin-bottom:24px;">
+        ${detail('Name', c.fullName)}
+        ${detail('Phone', c.phone)}
+        ${detail('Email', c.email)}
+        ${detail('County', c.county)}
+        ${detail('Town / location', c.town)}
+        ${detail('Site address', c.address)}
+        ${c.instructions ? detail('Instructions', c.instructions) : ''}
+      </table>
 
       <h2 style="font-size:16px;margin:0 0 12px;color:#15191e;border-bottom:2px solid #e3e6e8;padding-bottom:8px;">Order Items</h2>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px;">
-        <div>
-          <table style="width:100%;font-size:13px;border-collapse:collapse;">
-            <thead>
-              <tr style="background:#f2f3f1;">
-                <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;">Product</th>
-                <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;width:50px;">Colour</th>
-                <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;width:40px;">Gauge</th>
-                <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;width:50px;">Length</th>
-                <th style="padding:12px 10px;text-align:right;border-bottom:2px solid #d8dcdf;font-weight:bold;width:40px;">Qty</th>
-                <th style="padding:12px 10px;text-align:right;border-bottom:2px solid #d8dcdf;font-weight:bold;width:70px;">Unit price</th>
-                <th style="padding:12px 10px;text-align:right;border-bottom:2px solid #d8dcdf;font-weight:bold;width:70px;">Line total</th>
-              </tr>
-            </thead>
-            <tbody>${leftRows}</tbody>
-          </table>
-        </div>
-        <div>
-          <table style="width:100%;font-size:13px;border-collapse:collapse;">
-            <thead>
-              <tr style="background:#f2f3f1;">
-                <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;">Product</th>
-                <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;width:50px;">Colour</th>
-                <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;width:40px;">Gauge</th>
-                <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;width:50px;">Length</th>
-                <th style="padding:12px 10px;text-align:right;border-bottom:2px solid #d8dcdf;font-weight:bold;width:40px;">Qty</th>
-                <th style="padding:12px 10px;text-align:right;border-bottom:2px solid #d8dcdf;font-weight:bold;width:70px;">Unit price</th>
-                <th style="padding:12px 10px;text-align:right;border-bottom:2px solid #d8dcdf;font-weight:bold;width:70px;">Line total</th>
-              </tr>
-            </thead>
-            <tbody>${rightRows}</tbody>
-          </table>
-        </div>
+      <div style="overflow-x:auto;margin-bottom:24px;-webkit-overflow-scrolling:touch;scrollbar-width:auto;">
+        <table style="width:100%;font-size:13px;border-collapse:collapse;min-width:650px;">
+          <thead>
+            <tr style="background:#f2f3f1;">
+              <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;">Product</th>
+              <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;width:60px;">Colour</th>
+              <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;width:50px;">Gauge</th>
+              <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;width:60px;">Length</th>
+              <th style="padding:12px 10px;text-align:right;border-bottom:2px solid #d8dcdf;font-weight:bold;width:50px;">Qty</th>
+              <th style="padding:12px 10px;text-align:right;border-bottom:2px solid #d8dcdf;font-weight:bold;width:90px;">Unit price</th>
+              <th style="padding:12px 10px;text-align:right;border-bottom:2px solid #d8dcdf;font-weight:bold;width:90px;">Line total</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
       </div>
 
+      <h2 style="font-size:16px;margin:0 0 12px;color:#15191e;border-bottom:2px solid #e3e6e8;padding-bottom:8px;">Order Summary</h2>
+      <table style="width:100%;border-collapse:collapse;margin-bottom:20px;">
+        <tr><td style="padding:8px 0;text-align:right;color:#59616a;font-size:14px;">Subtotal</td><td style="padding:8px 0;text-align:right;width:160px;font-size:14px;font-weight:bold;">${formatKES(order.subtotal)}</td></tr>
+        <tr><td style="padding:8px 0;text-align:right;color:#59616a;font-size:14px;">Delivery</td><td style="padding:8px 0;text-align:right;font-size:14px;font-weight:bold;">${
+          order.deliveryFee !== null ? formatKES(order.deliveryFee) : 'Subject to confirmation'
+        }</td></tr>
+        <tr><td style="padding:12px 0;text-align:right;font-weight:bold;font-size:16px;color:#15191e;">Grand total</td><td style="padding:12px 0;text-align:right;font-weight:bold;font-size:20px;color:#a3271c;">${formatKES(order.grandTotal)}</td></tr>
+      </table>
+      ${
+        order.hasQuoteItems
+          ? `<div style="background:#fff3cd;color:#856404;padding:12px 16px;border-radius:4px;margin-bottom:20px;font-size:13px;border-left:4px solid #ffc107;">This order includes items marked "Quote" that need pricing before confirmation. They are not included in the total.</div>`
+          : ''
+      }
       <div style="background:#f8f9fa;padding:12px 16px;border-radius:4px;font-size:12px;color:#59616a;border-left:4px solid #6c757d;">${esc(PROVISIONAL_NOTICE)}</div>
     </div>
   </div>
