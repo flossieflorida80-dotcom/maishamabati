@@ -5,7 +5,7 @@ export const site = {
   url: (process.env.NEXT_PUBLIC_SITE_URL || 'https://maishamabati.com').replace(/\/$/, ''),
   email: 'sales@maishamabati.com',
   phones: [
-    { label: 'Safaricom', display: '+254 709 110 000', tel: '+254709110000' },
+    { label: 'Safaricom', display: '0783 172 015', tel: '+254783172015' },
     { label: 'Airtel', display: '+254 756 020 000', tel: '+254756020000' },
   ],
   additionalPhones: [
