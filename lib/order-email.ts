@@ -31,25 +31,52 @@ export function customerEmailSubject(order: Order) {
 
 export function customerEmailHtml(order: Order) {
   const c = order.customer
-  const rows = order.lines
+  const cards = order.lines
     .map(
       (l) => `
-      <tr>
-        <td style="padding:12px 10px;border-bottom:1px solid #e3e6e8;vertical-align:top;">
-          <div style="font-weight:bold;font-size:13px;margin-bottom:4px;">${esc(l.name)}</div>
-          ${l.note ? `<div style="color:#59616a;font-size:12px;margin-top:2px;">Note: ${esc(l.note)}</div>` : ''}
-        </td>
-        <td style="padding:12px 10px;border-bottom:1px solid #e3e6e8;vertical-align:top;font-size:13px;">${esc(l.colour ?? '—')}</td>
-        <td style="padding:12px 10px;border-bottom:1px solid #e3e6e8;vertical-align:top;font-size:13px;">${esc(l.gauge ?? '—')}</td>
-        <td style="padding:12px 10px;border-bottom:1px solid #e3e6e8;vertical-align:top;font-size:13px;">${l.length ? `${esc(l.length)} m` : '—'}</td>
-        <td style="padding:12px 10px;border-bottom:1px solid #e3e6e8;vertical-align:top;text-align:right;font-size:13px;">${esc(l.quantity)}</td>
-        <td style="padding:12px 10px;border-bottom:1px solid #e3e6e8;vertical-align:top;text-align:right;font-size:13px;">${
-          l.unitPrice !== null ? `${formatKES(l.unitPrice)}<div style="color:#59616a;font-size:11px;margin-top:2px;">${UNIT_LABEL[l.unit]}</div>` : 'Quote'
-        }</td>
-        <td style="padding:12px 10px;border-bottom:1px solid #e3e6e8;vertical-align:top;text-align:right;font-weight:bold;font-size:13px;">${
-          l.lineTotal !== null ? formatKES(l.lineTotal) : 'Quote'
-        }</td>
-      </tr>`,
+      <div style="background:#f8f9fa;border:1px solid #e3e6e8;border-radius:6px;padding:16px;margin-bottom:16px;">
+        <div style="font-size:15px;font-weight:bold;color:#15191e;margin-bottom:12px;">${esc(l.name)}</div>
+        ${l.note ? `<div style="color:#59616a;font-size:12px;margin-bottom:12px;">Note: ${esc(l.note)}</div>` : ''}
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div>
+            <div style="font-size:12px;color:#59616a;margin-bottom:4px;">Colour</div>
+            <div style="font-size:14px;font-weight:500;color:#15191e;">${esc(l.colour ?? '—')}</div>
+          </div>
+          <div>
+            <div style="font-size:12px;color:#59616a;margin-bottom:4px;">Gauge</div>
+            <div style="font-size:14px;font-weight:500;color:#15191e;">${esc(l.gauge ?? '—')}</div>
+          </div>
+          <div>
+            <div style="font-size:12px;color:#59616a;margin-bottom:4px;">Price</div>
+            <div style="font-size:14px;font-weight:500;color:#15191e;">${
+              l.unitPrice !== null ? `${formatKES(l.unitPrice)}<div style="font-size:11px;color:#59616a;">${UNIT_LABEL[l.unit]}</div>` : 'Quote'
+            }</div>
+          </div>
+          <div>
+            <div style="font-size:12px;color:#59616a;margin-bottom:4px;">Quantity</div>
+            <div style="font-size:14px;font-weight:500;color:#15191e;">${esc(l.quantity)}</div>
+          </div>
+          ${l.length ? `
+          <div>
+            <div style="font-size:12px;color:#59616a;margin-bottom:4px;">Length</div>
+            <div style="font-size:14px;font-weight:500;color:#15191e;">${esc(l.length)} m</div>
+          </div>
+          <div>
+            <div style="font-size:12px;color:#59616a;margin-bottom:4px;">Line Total</div>
+            <div style="font-size:14px;font-weight:bold;color:#a3271c;">${
+              l.lineTotal !== null ? formatKES(l.lineTotal) : 'Quote'
+            }</div>
+          </div>
+          ` : `
+          <div style="grid-column:1/-1;">
+            <div style="font-size:12px;color:#59616a;margin-bottom:4px;">Line Total</div>
+            <div style="font-size:14px;font-weight:bold;color:#a3271c;">${
+              l.lineTotal !== null ? formatKES(l.lineTotal) : 'Quote'
+            }</div>
+          </div>
+          `}
+        </div>
+      </div>`,
     )
     .join('')
 
@@ -87,22 +114,7 @@ export function customerEmailHtml(order: Order) {
       </table>
 
       <h2 style="font-size:16px;margin:0 0 12px;color:#15191e;border-bottom:2px solid #e3e6e8;padding-bottom:8px;">Order Items</h2>
-      <div style="overflow-x:auto;margin-bottom:24px;-webkit-overflow-scrolling:touch;scrollbar-width:auto;">
-        <table style="width:100%;font-size:13px;border-collapse:collapse;min-width:650px;">
-          <thead>
-            <tr style="background:#f2f3f1;">
-              <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;">Product</th>
-              <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;width:60px;">Colour</th>
-              <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;width:50px;">Gauge</th>
-              <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;width:60px;">Length</th>
-              <th style="padding:12px 10px;text-align:right;border-bottom:2px solid #d8dcdf;font-weight:bold;width:50px;">Qty</th>
-              <th style="padding:12px 10px;text-align:right;border-bottom:2px solid #d8dcdf;font-weight:bold;width:90px;">Unit price</th>
-              <th style="padding:12px 10px;text-align:right;border-bottom:2px solid #d8dcdf;font-weight:bold;width:90px;">Line total</th>
-            </tr>
-          </thead>
-          <tbody>${rows}</tbody>
-        </table>
-      </div>
+      <div style="margin-bottom:24px;">${cards}</div>
 
       <h2 style="font-size:16px;margin:0 0 12px;color:#15191e;border-bottom:2px solid #e3e6e8;padding-bottom:8px;">Order Summary</h2>
       <table style="width:100%;border-collapse:collapse;margin-bottom:20px;">
@@ -169,25 +181,52 @@ ${PROVISIONAL_NOTICE}`
 
 export function orderEmailHtml(order: Order) {
   const c = order.customer
-  const rows = order.lines
+  const cards = order.lines
     .map(
       (l) => `
-      <tr>
-        <td style="padding:12px 10px;border-bottom:1px solid #e3e6e8;vertical-align:top;">
-          <div style="font-weight:bold;font-size:13px;margin-bottom:4px;">${esc(l.name)}</div>
-          ${l.note ? `<div style="color:#59616a;font-size:12px;margin-top:2px;">Note: ${esc(l.note)}</div>` : ''}
-        </td>
-        <td style="padding:12px 10px;border-bottom:1px solid #e3e6e8;vertical-align:top;font-size:13px;">${esc(l.colour ?? '—')}</td>
-        <td style="padding:12px 10px;border-bottom:1px solid #e3e6e8;vertical-align:top;font-size:13px;">${esc(l.gauge ?? '—')}</td>
-        <td style="padding:12px 10px;border-bottom:1px solid #e3e6e8;vertical-align:top;font-size:13px;">${l.length ? `${esc(l.length)} m` : '—'}</td>
-        <td style="padding:12px 10px;border-bottom:1px solid #e3e6e8;vertical-align:top;text-align:right;font-size:13px;">${esc(l.quantity)}</td>
-        <td style="padding:12px 10px;border-bottom:1px solid #e3e6e8;vertical-align:top;text-align:right;font-size:13px;">${
-          l.unitPrice !== null ? `${formatKES(l.unitPrice)}<div style="color:#59616a;font-size:11px;margin-top:2px;">${UNIT_LABEL[l.unit]}</div>` : 'Quote'
-        }</td>
-        <td style="padding:12px 10px;border-bottom:1px solid #e3e6e8;vertical-align:top;text-align:right;font-weight:bold;font-size:13px;">${
-          l.lineTotal !== null ? formatKES(l.lineTotal) : 'Quote'
-        }</td>
-      </tr>`,
+      <div style="background:#f8f9fa;border:1px solid #e3e6e8;border-radius:6px;padding:16px;margin-bottom:16px;">
+        <div style="font-size:15px;font-weight:bold;color:#15191e;margin-bottom:12px;">${esc(l.name)}</div>
+        ${l.note ? `<div style="color:#59616a;font-size:12px;margin-bottom:12px;">Note: ${esc(l.note)}</div>` : ''}
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div>
+            <div style="font-size:12px;color:#59616a;margin-bottom:4px;">Colour</div>
+            <div style="font-size:14px;font-weight:500;color:#15191e;">${esc(l.colour ?? '—')}</div>
+          </div>
+          <div>
+            <div style="font-size:12px;color:#59616a;margin-bottom:4px;">Gauge</div>
+            <div style="font-size:14px;font-weight:500;color:#15191e;">${esc(l.gauge ?? '—')}</div>
+          </div>
+          <div>
+            <div style="font-size:12px;color:#59616a;margin-bottom:4px;">Price</div>
+            <div style="font-size:14px;font-weight:500;color:#15191e;">${
+              l.unitPrice !== null ? `${formatKES(l.unitPrice)}<div style="font-size:11px;color:#59616a;">${UNIT_LABEL[l.unit]}</div>` : 'Quote'
+            }</div>
+          </div>
+          <div>
+            <div style="font-size:12px;color:#59616a;margin-bottom:4px;">Quantity</div>
+            <div style="font-size:14px;font-weight:500;color:#15191e;">${esc(l.quantity)}</div>
+          </div>
+          ${l.length ? `
+          <div>
+            <div style="font-size:12px;color:#59616a;margin-bottom:4px;">Length</div>
+            <div style="font-size:14px;font-weight:500;color:#15191e;">${esc(l.length)} m</div>
+          </div>
+          <div>
+            <div style="font-size:12px;color:#59616a;margin-bottom:4px;">Line Total</div>
+            <div style="font-size:14px;font-weight:bold;color:#a3271c;">${
+              l.lineTotal !== null ? formatKES(l.lineTotal) : 'Quote'
+            }</div>
+          </div>
+          ` : `
+          <div style="grid-column:1/-1;">
+            <div style="font-size:12px;color:#59616a;margin-bottom:4px;">Line Total</div>
+            <div style="font-size:14px;font-weight:bold;color:#a3271c;">${
+              l.lineTotal !== null ? formatKES(l.lineTotal) : 'Quote'
+            }</div>
+          </div>
+          `}
+        </div>
+      </div>`,
     )
     .join('')
 
@@ -226,22 +265,7 @@ export function orderEmailHtml(order: Order) {
       </table>
 
       <h2 style="font-size:16px;margin:0 0 12px;color:#15191e;border-bottom:2px solid #e3e6e8;padding-bottom:8px;">Order Items</h2>
-      <div style="overflow-x:auto;margin-bottom:24px;-webkit-overflow-scrolling:touch;scrollbar-width:auto;">
-        <table style="width:100%;font-size:13px;border-collapse:collapse;min-width:650px;">
-          <thead>
-            <tr style="background:#f2f3f1;">
-              <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;">Product</th>
-              <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;width:60px;">Colour</th>
-              <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;width:50px;">Gauge</th>
-              <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;width:60px;">Length</th>
-              <th style="padding:12px 10px;text-align:right;border-bottom:2px solid #d8dcdf;font-weight:bold;width:50px;">Qty</th>
-              <th style="padding:12px 10px;text-align:right;border-bottom:2px solid #d8dcdf;font-weight:bold;width:90px;">Unit price</th>
-              <th style="padding:12px 10px;text-align:right;border-bottom:2px solid #d8dcdf;font-weight:bold;width:90px;">Line total</th>
-            </tr>
-          </thead>
-          <tbody>${rows}</tbody>
-        </table>
-      </div>
+      <div style="margin-bottom:24px;">${cards}</div>
 
       <h2 style="font-size:16px;margin:0 0 12px;color:#15191e;border-bottom:2px solid #e3e6e8;padding-bottom:8px;">Order Summary</h2>
       <table style="width:100%;border-collapse:collapse;margin-bottom:20px;">
