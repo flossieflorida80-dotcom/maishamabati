@@ -66,7 +66,7 @@ export function customerEmailHtml(order: Order) {
 </style>
 </head>
 <body style="margin:0;padding:20px;background:#f2f3f1;font-family:Arial,Helvetica,sans-serif;color:#15191e;-webkit-overflow-scrolling:touch;">
-  <div style="max-width:800px;margin:0 auto;background:#ffffff;border:1px solid #d8dcdf;border-radius:8px;overflow:hidden;">
+  <div style="max-width:900px;margin:0 auto;background:#ffffff;border:1px solid #d8dcdf;border-radius:8px;overflow:hidden;">
     <div style="background:#15191e;color:#f2f3f1;padding:24px;">
       <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#c9ced2;margin-bottom:8px;">Order Confirmation</div>
       <div style="font-size:24px;font-weight:bold;">Thank you for your order!</div>
@@ -78,6 +78,31 @@ export function customerEmailHtml(order: Order) {
 
       <div style="background:#a3271c;color:#ffffff;padding:16px 20px;border-radius:6px;margin:20px 0;">
         <p style="font-size:15px;margin:0;font-weight:bold;">Important: Our support team will call you shortly to discuss payment methods and confirm your order details.</p>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px;">
+        <div>
+          <h2 style="font-size:16px;margin:0 0 12px;color:#15191e;border-bottom:2px solid #e3e6e8;padding-bottom:8px;">Delivery Information</h2>
+          <table style="width:100%;border-collapse:collapse;">
+            <tr><td style="padding:6px 0;color:#59616a;width:130px;vertical-align:top;font-size:13px;">Delivery to</td><td style="padding:6px 0;vertical-align:top;font-size:13px;word-wrap:break-word;">${esc(c.address)}, ${esc(c.town)}, ${esc(c.county)}</td></tr>
+            ${c.instructions ? `<tr><td style="padding:6px 0;color:#59616a;vertical-align:top;font-size:13px;">Instructions</td><td style="padding:6px 0;vertical-align:top;font-size:13px;word-wrap:break-word;">${esc(c.instructions)}</td></tr>` : ''}
+          </table>
+        </div>
+        <div>
+          <h2 style="font-size:16px;margin:0 0 12px;color:#15191e;border-bottom:2px solid #e3e6e8;padding-bottom:8px;">Order Summary</h2>
+          <table style="width:100%;border-collapse:collapse;">
+            <tr><td style="padding:8px 0;text-align:right;color:#59616a;font-size:14px;">Subtotal</td><td style="padding:8px 0;text-align:right;font-size:14px;font-weight:bold;">${formatKES(order.subtotal)}</td></tr>
+            <tr><td style="padding:8px 0;text-align:right;color:#59616a;font-size:14px;">Delivery</td><td style="padding:8px 0;text-align:right;font-size:14px;font-weight:bold;">${
+          order.deliveryFee !== null ? formatKES(order.deliveryFee) : 'Subject to confirmation'
+        }</td></tr>
+            <tr><td style="padding:12px 0;text-align:right;font-weight:bold;font-size:16px;color:#15191e;">Grand total</td><td style="padding:12px 0;text-align:right;font-weight:bold;font-size:20px;color:#a3271c;">${formatKES(order.grandTotal)}</td></tr>
+          </table>
+          ${
+            order.hasQuoteItems
+              ? `<div style="background:#fff3cd;color:#856404;padding:12px 16px;border-radius:4px;margin-top:16px;font-size:13px;border-left:4px solid #ffc107;">This order includes items marked "Quote" that need pricing before confirmation. They are not included in the total.</div>`
+              : ''
+          }
+        </div>
       </div>
 
       <h2 style="font-size:16px;margin:0 0 12px;color:#15191e;border-bottom:2px solid #e3e6e8;padding-bottom:8px;">Order Items</h2>
@@ -97,26 +122,6 @@ export function customerEmailHtml(order: Order) {
           <tbody>${rows}</tbody>
         </table>
       </div>
-
-      <h2 style="font-size:16px;margin:0 0 12px;color:#15191e;border-bottom:2px solid #e3e6e8;padding-bottom:8px;">Order Summary</h2>
-      <table style="width:100%;border-collapse:collapse;margin-bottom:20px;">
-        <tr><td style="padding:8px 0;text-align:right;color:#59616a;font-size:14px;">Subtotal</td><td style="padding:8px 0;text-align:right;width:160px;font-size:14px;font-weight:bold;">${formatKES(order.subtotal)}</td></tr>
-        <tr><td style="padding:8px 0;text-align:right;color:#59616a;font-size:14px;">Delivery</td><td style="padding:8px 0;text-align:right;font-size:14px;font-weight:bold;">${
-          order.deliveryFee !== null ? formatKES(order.deliveryFee) : 'Subject to confirmation'
-        }</td></tr>
-        <tr><td style="padding:12px 0;text-align:right;font-weight:bold;font-size:16px;color:#15191e;">Grand total</td><td style="padding:12px 0;text-align:right;font-weight:bold;font-size:20px;color:#a3271c;">${formatKES(order.grandTotal)}</td></tr>
-      </table>
-      ${
-        order.hasQuoteItems
-          ? `<div style="background:#fff3cd;color:#856404;padding:12px 16px;border-radius:4px;margin-bottom:20px;font-size:13px;border-left:4px solid #ffc107;">This order includes items marked "Quote" that need pricing before confirmation. They are not included in the total.</div>`
-          : ''
-      }
-
-      <h2 style="font-size:16px;margin:0 0 12px;color:#15191e;border-bottom:2px solid #e3e6e8;padding-bottom:8px;">Delivery Information</h2>
-      <table style="width:100%;border-collapse:collapse;margin-bottom:20px;">
-        <tr><td style="padding:6px 0;color:#59616a;width:130px;vertical-align:top;font-size:13px;">Delivery to</td><td style="padding:6px 0;vertical-align:top;font-size:13px;word-wrap:break-word;">${esc(c.address)}, ${esc(c.town)}, ${esc(c.county)}</td></tr>
-        ${c.instructions ? `<tr><td style="padding:6px 0;color:#59616a;vertical-align:top;font-size:13px;">Instructions</td><td style="padding:6px 0;vertical-align:top;font-size:13px;word-wrap:break-word;">${esc(c.instructions)}</td></tr>` : ''}
-      </table>
 
       <h2 style="font-size:16px;margin:0 0 12px;color:#15191e;border-bottom:2px solid #e3e6e8;padding-bottom:8px;">Contact Us</h2>
       <p style="font-size:14px;margin:0 0 8px;">Email: <a href="mailto:${esc(site.email)}" style="color:#a3271c;text-decoration:none;">${esc(site.email)}</a></p>
@@ -207,23 +212,42 @@ export function orderEmailHtml(order: Order) {
 </style>
 </head>
 <body style="margin:0;padding:20px;background:#f2f3f1;font-family:Arial,Helvetica,sans-serif;color:#15191e;-webkit-overflow-scrolling:touch;">
-  <div style="max-width:800px;margin:0 auto;background:#ffffff;border:1px solid #d8dcdf;border-radius:8px;overflow:hidden;">
+  <div style="max-width:900px;margin:0 auto;background:#ffffff;border:1px solid #d8dcdf;border-radius:8px;overflow:hidden;">
     <div style="background:#15191e;color:#f2f3f1;padding:24px;">
       <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#c9ced2;margin-bottom:8px;">New website order</div>
       <div style="font-size:24px;font-weight:bold;">${esc(site.name)} · ${esc(order.reference)}</div>
       <div style="font-size:13px;color:#c9ced2;margin-top:6px;">Submitted ${esc(formatOrderDate(order.createdAt))} (EAT) · Invoice ${esc(order.invoiceNumber)}</div>
     </div>
     <div style="padding:24px;">
-      <h2 style="font-size:16px;margin:0 0 12px;color:#15191e;border-bottom:2px solid #e3e6e8;padding-bottom:8px;">Customer Information</h2>
-      <table style="width:100%;border-collapse:collapse;margin-bottom:24px;">
-        ${detail('Name', c.fullName)}
-        ${detail('Phone', c.phone)}
-        ${detail('Email', c.email)}
-        ${detail('County', c.county)}
-        ${detail('Town / location', c.town)}
-        ${detail('Site address', c.address)}
-        ${c.instructions ? detail('Instructions', c.instructions) : ''}
-      </table>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px;">
+        <div>
+          <h2 style="font-size:16px;margin:0 0 12px;color:#15191e;border-bottom:2px solid #e3e6e8;padding-bottom:8px;">Customer Information</h2>
+          <table style="width:100%;border-collapse:collapse;">
+            ${detail('Name', c.fullName)}
+            ${detail('Phone', c.phone)}
+            ${detail('Email', c.email)}
+            ${detail('County', c.county)}
+            ${detail('Town / location', c.town)}
+            ${detail('Site address', c.address)}
+            ${c.instructions ? detail('Instructions', c.instructions) : ''}
+          </table>
+        </div>
+        <div>
+          <h2 style="font-size:16px;margin:0 0 12px;color:#15191e;border-bottom:2px solid #e3e6e8;padding-bottom:8px;">Order Summary</h2>
+          <table style="width:100%;border-collapse:collapse;">
+            <tr><td style="padding:8px 0;text-align:right;color:#59616a;font-size:14px;">Subtotal</td><td style="padding:8px 0;text-align:right;font-size:14px;font-weight:bold;">${formatKES(order.subtotal)}</td></tr>
+            <tr><td style="padding:8px 0;text-align:right;color:#59616a;font-size:14px;">Delivery</td><td style="padding:8px 0;text-align:right;font-size:14px;font-weight:bold;">${
+          order.deliveryFee !== null ? formatKES(order.deliveryFee) : 'Subject to confirmation'
+        }</td></tr>
+            <tr><td style="padding:12px 0;text-align:right;font-weight:bold;font-size:16px;color:#15191e;">Grand total</td><td style="padding:12px 0;text-align:right;font-weight:bold;font-size:20px;color:#a3271c;">${formatKES(order.grandTotal)}</td></tr>
+          </table>
+          ${
+            order.hasQuoteItems
+              ? `<div style="background:#fff3cd;color:#856404;padding:12px 16px;border-radius:4px;margin-top:16px;font-size:13px;border-left:4px solid #ffc107;">This order includes items marked "Quote" that need pricing before confirmation. They are not included in the total.</div>`
+              : ''
+          }
+        </div>
+      </div>
 
       <h2 style="font-size:16px;margin:0 0 12px;color:#15191e;border-bottom:2px solid #e3e6e8;padding-bottom:8px;">Order Items</h2>
       <div style="overflow-x:auto;margin-bottom:24px;-webkit-overflow-scrolling:touch;scrollbar-width:auto;">
@@ -243,19 +267,6 @@ export function orderEmailHtml(order: Order) {
         </table>
       </div>
 
-      <h2 style="font-size:16px;margin:0 0 12px;color:#15191e;border-bottom:2px solid #e3e6e8;padding-bottom:8px;">Order Summary</h2>
-      <table style="width:100%;border-collapse:collapse;margin-bottom:20px;">
-        <tr><td style="padding:8px 0;text-align:right;color:#59616a;font-size:14px;">Subtotal</td><td style="padding:8px 0;text-align:right;width:160px;font-size:14px;font-weight:bold;">${formatKES(order.subtotal)}</td></tr>
-        <tr><td style="padding:8px 0;text-align:right;color:#59616a;font-size:14px;">Delivery</td><td style="padding:8px 0;text-align:right;font-size:14px;font-weight:bold;">${
-          order.deliveryFee !== null ? formatKES(order.deliveryFee) : 'Subject to confirmation'
-        }</td></tr>
-        <tr><td style="padding:12px 0;text-align:right;font-weight:bold;font-size:16px;color:#15191e;">Grand total</td><td style="padding:12px 0;text-align:right;font-weight:bold;font-size:20px;color:#a3271c;">${formatKES(order.grandTotal)}</td></tr>
-      </table>
-      ${
-        order.hasQuoteItems
-          ? `<div style="background:#fff3cd;color:#856404;padding:12px 16px;border-radius:4px;margin-bottom:20px;font-size:13px;border-left:4px solid #ffc107;">This order includes items marked "Quote" that need pricing before confirmation. They are not included in the total.</div>`
-          : ''
-      }
       <div style="background:#f8f9fa;padding:12px 16px;border-radius:4px;font-size:12px;color:#59616a;border-left:4px solid #6c757d;">${esc(PROVISIONAL_NOTICE)}</div>
     </div>
   </div>
