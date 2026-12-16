@@ -53,6 +53,11 @@ export function customerEmailHtml(order: Order) {
     )
     .join('')
 
+  // Split rows into two columns
+  const half = Math.ceil(rows.length / 2)
+  const leftRows = rows.slice(0, half)
+  const rightRows = rows.slice(half)
+
   return `<!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <style>
@@ -106,21 +111,39 @@ export function customerEmailHtml(order: Order) {
       </div>
 
       <h2 style="font-size:16px;margin:0 0 12px;color:#15191e;border-bottom:2px solid #e3e6e8;padding-bottom:8px;">Order Items</h2>
-      <div style="overflow-x:auto;margin-bottom:24px;-webkit-overflow-scrolling:touch;scrollbar-width:auto;">
-        <table style="width:100%;font-size:13px;border-collapse:collapse;min-width:650px;">
-          <thead>
-            <tr style="background:#f2f3f1;">
-              <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;">Product</th>
-              <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;width:60px;">Colour</th>
-              <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;width:50px;">Gauge</th>
-              <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;width:60px;">Length</th>
-              <th style="padding:12px 10px;text-align:right;border-bottom:2px solid #d8dcdf;font-weight:bold;width:50px;">Qty</th>
-              <th style="padding:12px 10px;text-align:right;border-bottom:2px solid #d8dcdf;font-weight:bold;width:90px;">Unit price</th>
-              <th style="padding:12px 10px;text-align:right;border-bottom:2px solid #d8dcdf;font-weight:bold;width:90px;">Line total</th>
-            </tr>
-          </thead>
-          <tbody>${rows}</tbody>
-        </table>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px;">
+        <div>
+          <table style="width:100%;font-size:13px;border-collapse:collapse;">
+            <thead>
+              <tr style="background:#f2f3f1;">
+                <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;">Product</th>
+                <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;width:50px;">Colour</th>
+                <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;width:40px;">Gauge</th>
+                <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;width:50px;">Length</th>
+                <th style="padding:12px 10px;text-align:right;border-bottom:2px solid #d8dcdf;font-weight:bold;width:40px;">Qty</th>
+                <th style="padding:12px 10px;text-align:right;border-bottom:2px solid #d8dcdf;font-weight:bold;width:70px;">Unit price</th>
+                <th style="padding:12px 10px;text-align:right;border-bottom:2px solid #d8dcdf;font-weight:bold;width:70px;">Line total</th>
+              </tr>
+            </thead>
+            <tbody>${leftRows}</tbody>
+          </table>
+        </div>
+        <div>
+          <table style="width:100%;font-size:13px;border-collapse:collapse;">
+            <thead>
+              <tr style="background:#f2f3f1;">
+                <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;">Product</th>
+                <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;width:50px;">Colour</th>
+                <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;width:40px;">Gauge</th>
+                <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;width:50px;">Length</th>
+                <th style="padding:12px 10px;text-align:right;border-bottom:2px solid #d8dcdf;font-weight:bold;width:40px;">Qty</th>
+                <th style="padding:12px 10px;text-align:right;border-bottom:2px solid #d8dcdf;font-weight:bold;width:70px;">Unit price</th>
+                <th style="padding:12px 10px;text-align:right;border-bottom:2px solid #d8dcdf;font-weight:bold;width:70px;">Line total</th>
+              </tr>
+            </thead>
+            <tbody>${rightRows}</tbody>
+          </table>
+        </div>
       </div>
 
       <h2 style="font-size:16px;margin:0 0 12px;color:#15191e;border-bottom:2px solid #e3e6e8;padding-bottom:8px;">Contact Us</h2>
@@ -196,6 +219,11 @@ export function orderEmailHtml(order: Order) {
     )
     .join('')
 
+  // Split rows into two columns
+  const half = Math.ceil(rows.length / 2)
+  const leftRows = rows.slice(0, half)
+  const rightRows = rows.slice(half)
+
   const detail = (label: string, value: string) =>
     `<tr><td style="padding:6px 0;color:#59616a;width:130px;vertical-align:top;font-size:13px;">${esc(label)}</td><td style="padding:6px 0;vertical-align:top;font-size:13px;word-wrap:break-word;">${esc(value)}</td></tr>`
 
@@ -250,21 +278,39 @@ export function orderEmailHtml(order: Order) {
       </div>
 
       <h2 style="font-size:16px;margin:0 0 12px;color:#15191e;border-bottom:2px solid #e3e6e8;padding-bottom:8px;">Order Items</h2>
-      <div style="overflow-x:auto;margin-bottom:24px;-webkit-overflow-scrolling:touch;scrollbar-width:auto;">
-        <table style="width:100%;font-size:13px;border-collapse:collapse;min-width:650px;">
-          <thead>
-            <tr style="background:#f2f3f1;">
-              <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;">Product</th>
-              <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;width:60px;">Colour</th>
-              <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;width:50px;">Gauge</th>
-              <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;width:60px;">Length</th>
-              <th style="padding:12px 10px;text-align:right;border-bottom:2px solid #d8dcdf;font-weight:bold;width:50px;">Qty</th>
-              <th style="padding:12px 10px;text-align:right;border-bottom:2px solid #d8dcdf;font-weight:bold;width:90px;">Unit price</th>
-              <th style="padding:12px 10px;text-align:right;border-bottom:2px solid #d8dcdf;font-weight:bold;width:90px;">Line total</th>
-            </tr>
-          </thead>
-          <tbody>${rows}</tbody>
-        </table>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px;">
+        <div>
+          <table style="width:100%;font-size:13px;border-collapse:collapse;">
+            <thead>
+              <tr style="background:#f2f3f1;">
+                <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;">Product</th>
+                <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;width:50px;">Colour</th>
+                <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;width:40px;">Gauge</th>
+                <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;width:50px;">Length</th>
+                <th style="padding:12px 10px;text-align:right;border-bottom:2px solid #d8dcdf;font-weight:bold;width:40px;">Qty</th>
+                <th style="padding:12px 10px;text-align:right;border-bottom:2px solid #d8dcdf;font-weight:bold;width:70px;">Unit price</th>
+                <th style="padding:12px 10px;text-align:right;border-bottom:2px solid #d8dcdf;font-weight:bold;width:70px;">Line total</th>
+              </tr>
+            </thead>
+            <tbody>${leftRows}</tbody>
+          </table>
+        </div>
+        <div>
+          <table style="width:100%;font-size:13px;border-collapse:collapse;">
+            <thead>
+              <tr style="background:#f2f3f1;">
+                <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;">Product</th>
+                <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;width:50px;">Colour</th>
+                <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;width:40px;">Gauge</th>
+                <th style="padding:12px 10px;text-align:left;border-bottom:2px solid #d8dcdf;font-weight:bold;width:50px;">Length</th>
+                <th style="padding:12px 10px;text-align:right;border-bottom:2px solid #d8dcdf;font-weight:bold;width:40px;">Qty</th>
+                <th style="padding:12px 10px;text-align:right;border-bottom:2px solid #d8dcdf;font-weight:bold;width:70px;">Unit price</th>
+                <th style="padding:12px 10px;text-align:right;border-bottom:2px solid #d8dcdf;font-weight:bold;width:70px;">Line total</th>
+              </tr>
+            </thead>
+            <tbody>${rightRows}</tbody>
+          </table>
+        </div>
       </div>
 
       <div style="background:#f8f9fa;padding:12px 16px;border-radius:4px;font-size:12px;color:#59616a;border-left:4px solid #6c757d;">${esc(PROVISIONAL_NOTICE)}</div>
