@@ -2,7 +2,7 @@
 
 import { CheckCircle2, Download, Loader2, Phone, Printer } from 'lucide-react'
 import Link from 'next/link'
-import { useState, useSyncExternalStore } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { loadOrder } from '@/lib/order-storage'
 import { formatKES, site } from '@/lib/site'
 import { Invoice } from './invoice'
@@ -14,6 +14,29 @@ export function OrderConfirmation({ reference }: { reference: string }) {
   const order = ready ? loadOrder(reference) : null
   const [downloading, setDownloading] = useState(false)
   const [pdfError, setPdfError] = useState(false)
+
+  // Fire Google Ads conversion event when order confirmation page loads
+  useEffect(() => {
+    if (order) {
+      // Check if this conversion has already been tracked for this order
+      const conversionKey = `ga_conv_${order.reference}`
+      const alreadyTracked = localStorage.getItem(conversionKey)
+      
+      if (!alreadyTracked) {
+        // Fire conversion event
+        if (typeof window !== 'undefined' && (window as any).gtag) {
+          (window as any).gtag('event', 'conversion', {
+            send_to: 'AW-18632450522',
+            value: order.grandTotal,
+            currency: 'KES',
+            transaction_id: order.reference,
+          })
+          // Mark this conversion as tracked
+          localStorage.setItem(conversionKey, 'true')
+        }
+      }
+    }
+  }, [order])
 
   if (!ready) return <div className="h-96 animate-pulse rounded-lg bg-muted" />
 

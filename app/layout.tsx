@@ -1,6 +1,7 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Archivo, Public_Sans } from 'next/font/google'
+import Script from 'next/script'
 import { CartProvider } from '@/components/cart/cart-provider'
 import { FloatingCart } from '@/components/cart/floating-cart'
 import { SiteFooter } from '@/components/site/footer'
@@ -64,6 +65,20 @@ const organizationLd = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en-KE" className={`${archivo.variable} ${publicSans.variable} bg-background`}>
+      <head>
+        <Script
+          src="https://www.googletagmanager.com/gtag/js?id=AW-18632450522"
+          strategy="afterInteractive"
+        />
+        <Script id="google-ads" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'AW-18632450522');
+          `}
+        </Script>
+      </head>
       <body className="antialiased">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationLd) }} />
         <CartProvider>
