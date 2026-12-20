@@ -6,13 +6,6 @@ export const site = {
   email: 'maishamabatifactory685@gmail.com',
   phones: [
     { label: 'Safaricom', display: '0783 172 015', tel: '+254783172015' },
-    { label: 'Airtel', display: '+254 756 020 000', tel: '+254756020000' },
-  ],
-  additionalPhones: [
-    { display: '+254 756 020 169', tel: '+254756020169' },
-    { display: '+254 756 020 109', tel: '+254756020109' },
-    { display: '+254 756 020 158', tel: '+254756020158' },
-    { display: '+254 756 020 117', tel: '+254756020117' },
   ],
   address: {
     line1: 'Head Office, Ruiru Kamiti Road',
